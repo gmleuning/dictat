@@ -102,7 +102,7 @@ export default class DictatPlugin extends Plugin {
     await ws.revealLeaf(leaf);
     // Obsidian 1.7+ defers background tabs; make sure the real view exists
     await this.loadIfDeferred(leaf);
-    if (leaf.view instanceof DictatView) await leaf.view.open(target);
+    if (leaf.view instanceof DictatView) await leaf.view.openTarget(target);
   }
 
   // ---------- Wiktionary ----------

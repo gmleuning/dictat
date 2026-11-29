@@ -72,7 +72,7 @@ export class DictatView extends ItemView {
     this.registerDomEvent(this.input, "keydown", (e: KeyboardEvent) => {
       if (e.key !== "Enter" || e.isComposing) return;
       const v = this.input.value.trim();
-      if (v) this.open(v);
+      if (v) this.openTarget(v);
     });
     this.root = c.createDiv({ cls: "wkc" });
     this.registerDomEvent(this.root, "click", (e) => this.onClick(e));
@@ -111,8 +111,8 @@ export class DictatView extends ItemView {
     }
   }
 
-  /** open a title ("word" or "word#Section"), recording history */
-  async open(target: string) {
+  /** Navigate to a title ("word" or "word#Section"), recording history. */
+  async openTarget(target: string) {
     const i = target.indexOf("#");
     const title = (i >= 0 ? target.slice(0, i) : target).replace(/_/g, " ").trim();
     const hash = i >= 0 ? target.slice(i + 1) : "";
@@ -229,7 +229,7 @@ export class DictatView extends ItemView {
     if (t && opensHere(t.title)) {
       const target = t.title + (t.hash ? "#" + t.hash : "");
       if (e.ctrlKey || e.metaKey || e.button === 1) this.plugin.lookup(target, true);
-      else this.open(target);
+      else this.openTarget(target);
       return;
     }
     window.open(abs(href));
