@@ -83,7 +83,13 @@ export default class DictatPlugin extends Plugin {
     let leaf = ws.getLeavesOfType(VIEW_TYPE)[0];
     if (!leaf) { leaf = this.newLeaf(); await leaf.setViewState({ type: VIEW_TYPE, active: true }); }
     await ws.revealLeaf(leaf);
+    await this.loadIfDeferred(leaf);
     return leaf;
+  }
+
+  private async loadIfDeferred(leaf: WorkspaceLeaf) {
+    const deferredLeaf = leaf as WorkspaceLeaf & { loadIfDeferred?: () => Promise<void> };
+    if (typeof deferredLeaf.loadIfDeferred === "function") await deferredLeaf.loadIfDeferred();
   }
 
   async lookup(target: string, fresh = false) {
@@ -95,8 +101,7 @@ export default class DictatPlugin extends Plugin {
     }
     await ws.revealLeaf(leaf);
     // Obsidian 1.7+ defers background tabs; make sure the real view exists
-    const l = leaf as any;
-    if (typeof l.loadIfDeferred === "function") await l.loadIfDeferred();
+    await this.loadIfDeferred(leaf);
     if (leaf.view instanceof DictatView) await leaf.view.open(target);
   }
 
